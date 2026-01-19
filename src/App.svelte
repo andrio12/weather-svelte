@@ -2,10 +2,12 @@
   import { onMount } from 'svelte';
   import WeatherCard from './lib/WeatherCard.svelte';
   import AirQualityCard from './lib/AirQualityCard.svelte';
-  import { getWeatherByCoords, getWeatherByCity, getAirQuality } from './lib/weatherService.js';
+  import ForecastCard from './lib/ForeCastCard.svelte';
+  import { getWeatherByCoords, getWeatherByCity, getAirQuality, getFiveDayForecast } from './lib/weatherService.js';
 
   let weather = null;
   let airQuality = null;
+  let forecast = null;
   let loading = false;
   let error = null;
   let searchCity = '';
@@ -16,13 +18,15 @@
     error = null;
     
     try {
-      const [weatherData, airQualityData] = await Promise.all([
+      const [weatherData, airQualityData, forecastData] = await Promise.all([
         getWeatherByCoords(lat, lon),
-        getAirQuality(lat, lon)
+        getAirQuality(lat, lon),
+        getFiveDayForecast(lat, lon)
       ]);
       
       weather = weatherData;
       airQuality = airQualityData;
+      forecast = forecastData;
       currentLocation = { lat, lon };
     } catch (err) {
       error = err.message || 'Failed to fetch weather data';
@@ -66,6 +70,11 @@
       // Fetch air quality using the coordinates from weather data
       const airQualityData = await getAirQuality(weatherData.coord.lat, weatherData.coord.lon);
       airQuality = airQualityData;
+
+      // Fetch forecast using the coordinates from weather data
+      const forecastData = await getFiveDayForecast(weatherData.coord.lat, weatherData.coord.lon);
+      forecast = forecastData;
+
       currentLocation = { lat: weatherData.coord.lat, lon: weatherData.coord.lon };
       
       searchCity = '';
@@ -131,9 +140,13 @@
     {#if weather && !loading}
       <WeatherCard {weather} />
     {/if}
-
+    
     {#if airQuality && !loading}
       <AirQualityCard {airQuality} />
+    {/if}
+
+    {#if forecast && !loading}
+      <ForecastCard {forecast} />
     {/if}
 
     {#if !weather && !loading && !error}
@@ -254,28 +267,6 @@
 
   .error-message p {
     margin: 0 0 0.5rem 0;
-  }
-
-  .help-text {
-    margin-top: 1rem;
-    font-size: 0.9rem;
-  }
-
-  .help-text ol {
-    margin: 0.5rem 0 0 1.5rem;
-    padding: 0;
-  }
-
-  .help-text code {
-    background: #f3f4f6;
-    padding: 0.2rem 0.4rem;
-    border-radius: 4px;
-    font-family: 'Courier New', monospace;
-  }
-
-  .help-text a {
-    color: #667eea;
-    text-decoration: underline;
   }
 
   .loading {

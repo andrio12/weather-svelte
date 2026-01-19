@@ -4,6 +4,7 @@
 
 const API_KEY = import.meta.env.VITE_WEATHER_API_KEY || '';
 const BASE_URL = 'https://api.openweathermap.org/data/2.5';
+const FIVE_DAY_FORECAST_URL = 'https://api.openweathermap.org/data/2.5/forecast';
 const AIR_QUALITY_URL = 'https://api.openweathermap.org/data/2.5/air_pollution';
 
 export async function getWeatherByCoords(lat, lon) {
@@ -44,6 +45,27 @@ export async function getWeatherByCity(city) {
     return await response.json();
   } catch (error) {
     console.error('Error fetching weather:', error);
+    throw error;
+  }
+}
+
+export async function getFiveDayForecast(lat, lon) {
+  if (!API_KEY) {
+    throw new Error('API key not found. Please set VITE_WEATHER_API_KEY in your .env file');
+  }
+
+  try {
+    const response = await fetch(
+      `${FIVE_DAY_FORECAST_URL}?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
+    );
+    
+    if (!response.ok) {
+      throw new Error(`Five Day Forecast API error: ${response.statusText}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching five day forecast:', error);
     throw error;
   }
 }

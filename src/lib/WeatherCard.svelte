@@ -8,10 +8,21 @@
   $: feelsLike = weather ? Math.round(weather.main.feels_like) : 0;
   $: description = weather ? weather.weather[0].description : '';
   $: humidity = weather ? weather.main.humidity : 0;
-  $: windSpeed = weather ? weather.wind.speed : 0;
+  $: windSpeed = weather ? Math.round(weather.wind.speed) : 0;
+  $: windDirection = weather ? weather.wind.deg : 0;
+  //$: windDirectionText = weather ? getWindDirection(windDirection) : '';
   $: pressure = weather ? weather.main.pressure : 0;
+  $: timezoneOffset = weather ? weather.timezone : 0;
+  $: formatTime = (unixSeconds) =>
+    new Date((unixSeconds + timezoneOffset) * 1000).toLocaleTimeString('is-IS', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'UTC'
+    });
   $: city = weather ? weather.name : '';
   $: country = weather ? weather.sys.country : '';
+  $: sunriseTime = weather ? formatTime(weather.sys.sunrise) : '';
+  $: sunsetTime = weather ? formatTime(weather.sys.sunset) : '';
 </script>
 
 {#if weather}
@@ -43,6 +54,14 @@
       <div class="detail-item">
         <span class="label">Pressure</span>
         <span class="value">{pressure} hPa</span>
+      </div>
+      <div class="detail-item">
+        <span class="label">Sunrise</span>
+        <span class="value">{sunriseTime}</span>
+      </div>
+      <div class="detail-item">
+        <span class="label">Sunset</span>
+        <span class="value">{sunsetTime}</span>
       </div>
     </div>
   </div>
